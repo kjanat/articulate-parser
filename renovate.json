@@ -5,5 +5,13 @@
 		":semanticCommits"
 	],
 	"timezone": "Europe/Amsterdam",
-	"automerge": false
+	"automerge": false,
+	"packageRules": [
+		{
+			"groupName": "Go supplementary modules",
+			"matchManagers": ["gomod"],
+			"matchPackageNames": ["/^golang\\.org\\/x\\//"],
+			"matchUpdateTypes": ["minor", "patch"]
+		}
+	]
 }

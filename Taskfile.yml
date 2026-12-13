@@ -237,7 +237,7 @@ tasks:
       HAS_GOLANGCI:
         sh: '{{if eq OS "windows"}}where.exe golangci-lint 2>NUL{{else}}command -v golangci-lint 2>/dev/null{{end}}'
     cmds:
-      - '{{if eq .HAS_GOLANGCI ""}}echo "Installing golangci-lint..." && go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest{{end}}'
+      - '{{if eq .HAS_GOLANGCI ""}}echo "Installing golangci-lint..." && go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest{{end}}'
       - golangci-lint run ./...
       - echo "✅ golangci-lint passed"
 
@@ -249,7 +249,7 @@ tasks:
       HAS_GOLANGCI:
         sh: '{{if eq OS "windows"}}where.exe golangci-lint 2>NUL{{else}}command -v golangci-lint 2>/dev/null{{end}}'
     cmds:
-      - '{{if eq .HAS_GOLANGCI ""}}echo "Installing golangci-lint..." && go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest{{end}}'
+      - '{{if eq .HAS_GOLANGCI ""}}echo "Installing golangci-lint..." && go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest{{end}}'
       - golangci-lint run --fix ./...
       - echo "golangci-lint fixes applied"
 
@@ -266,7 +266,7 @@ tasks:
     silent: true
     aliases: [modern]
     cmds:
-      - go run golang.org/x/tools/gopls/internal/analysis/modernize/cmd/modernize@latest -fix -test ./...
+      - go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest run --enable-only modernize --fix ./...
       - echo "Code modernized"
 
   # Dependency management
@@ -338,12 +338,12 @@ tasks:
   docker:compose:up:
     desc: Start services with docker-compose
     cmds:
-      - docker-compose up -d
+      - docker compose up -d
 
   docker:compose:down:
     desc: Stop services with docker-compose
     cmds:
-      - docker-compose down
+      - docker compose down
 
   # Cleanup tasks
   clean:

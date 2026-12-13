@@ -41,6 +41,7 @@ test_godocx.go
 test_input.json
 
 # Build artifacts
+bin/
 build/
 
 # Old workflows

@@ -3,8 +3,8 @@
 	"extends": "https://github.com/kjanat/kjanat/raw/8cb7b67/configs/dprint.remote.json",
 	"excludes": ["**/node_modules", "**/.venv", "**/bun.lock*"],
 	"plugins": [
-		"npm:@dprint/prettier@0.70.0/plugin.json@97c0dccf54ed5b7343e7a3f6418e77bd80afcd2b74beed3a632689d47e392ddc",
-		"npm:@dprint/exec@0.7.3/plugin.json@704701df449dd7e942a71144773778ac529d68c2e4657bfc236d393b898b9a67",
+		"npm:@dprint/prettier@0.73.2",
+		"npm:@dprint/exec@0.9.1/plugin.json@1847137e439be22b79782550d8593d170d5ddf7be8dd491678b7f1528868d5bd",
 	],
 	"markdown": { "associations": ["!README.md"] },
 	"prettier": { "associations": ["README.md"], "useTabs": false },

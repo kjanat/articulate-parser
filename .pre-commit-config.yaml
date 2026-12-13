@@ -29,18 +29,12 @@ repos:
       - id: check-added-large-files
       - id: check-symlinks
       - id: check-executables-have-shebangs
-  - repo: local
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
     hooks:
       - id: actionlint
-        name: Lint GitHub Actions workflow files
-        description: Runs actionlint to lint GitHub Actions workflow files
-        language: golang
-        types: ["yaml"]
-        files: ^\.github/workflows/
-        entry: actionlint
-        minimum_pre_commit_version: 3.0.0
   - repo: https://github.com/golangci/golangci-lint
-    rev: v2.7.2
+    rev: v2.16.0
     hooks:
       - id: golangci-lint
         name: golangci-lint
