@@ -24,6 +24,8 @@ jobs:
 
       - name: Apply lint and formatting fixes
         run: |
+          # Let goimports repair missing imports before lint type-checks.
+          golangci-lint fmt
           golangci-lint run --fix
           golangci-lint fmt
           go mod tidy
