@@ -24,7 +24,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: stable
+          go-version-file: go.mod
+          check-latest: true
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
         with: { version: latest }
@@ -81,14 +82,15 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           echo "Running tests with coverage..."
-          task test:coverage 2>&1 | tee test-output.log
+          set -o pipefail
+          TEST_STATUS=0
+          task test:coverage 2>&1 | tee test-output.log || TEST_STATUS=$?
 
           # Extract test results for summary
-          TEST_STATUS=$?
-          TOTAL_TESTS=$(grep -c "=== RUN" test-output.log || echo "0")
-          PASSED_TESTS=$(grep -c "--- PASS:" test-output.log || echo "0")
-          FAILED_TESTS=$(grep -c "--- FAIL:" test-output.log || echo "0")
-          SKIPPED_TESTS=$(grep -c "--- SKIP:" test-output.log || echo "0")
+          TOTAL_TESTS=$(grep -c -- "=== RUN" test-output.log || true)
+          PASSED_TESTS=$(grep -c -- "--- PASS:" test-output.log || true)
+          FAILED_TESTS=$(grep -c -- "--- FAIL:" test-output.log || true)
+          SKIPPED_TESTS=$(grep -c -- "--- SKIP:" test-output.log || true)
 
           # Generate test summary
           {
@@ -110,7 +112,7 @@ jobs:
           EOF
 
             # Extract package results
-            grep "^ok\|^FAIL" test-output.log | while read -r line; do
+            while read -r line; do
               if [[ $line == ok* ]]; then
                 pkg=$(echo "$line" | awk '{print $2}')
                 echo "| $pkg | ✅ PASS |"
@@ -118,7 +120,7 @@ jobs:
                 pkg=$(echo "$line" | awk '{print $2}')
                 echo "| $pkg | ❌ FAIL |"
               fi
-            done
+            done < test-output.log
 
             echo ""
 
@@ -128,7 +130,7 @@ jobs:
           ### ❌ Failed Tests Details
           ```
           EOF
-              grep -A 10 -- "--- FAIL:" test-output.log | head -100
+              grep -A 10 -- "--- FAIL:" test-output.log | sed -n '1,100p' || true
               cat << 'EOF'
           ```
 
@@ -231,8 +233,8 @@ jobs:
           EOF
 
             # Run go vet
-            VET_OUTPUT=$(task lint:vet 2>&1 || echo "")
-            VET_STATUS=$?
+            VET_STATUS=0
+            VET_OUTPUT=$(task lint:vet 2>&1) || VET_STATUS=$?
 
             if [ "$VET_STATUS" -eq 0 ]; then
               echo "✅ **go vet:** No issues found"
@@ -248,8 +250,8 @@ jobs:
             echo ""
 
             # Run go fmt check
-            FMT_OUTPUT=$(task lint:fmt 2>&1 || echo "")
-            FMT_STATUS=$?
+            FMT_STATUS=0
+            FMT_OUTPUT=$(task lint:fmt 2>&1) || FMT_STATUS=$?
 
             if [ "$FMT_STATUS" -eq 0 ]; then
               echo "✅ **go fmt:** All files properly formatted"
@@ -321,9 +323,6 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
-
-      - name: Build Docker image using Task
-        run: task docker:build
 
       - name: Test Docker image using Task
         run: |

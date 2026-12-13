@@ -103,7 +103,7 @@ The system follows **Clean Architecture** principles with clear separation of co
 
 ### Prerequisites
 
-- Go, I don't know the version, but I have [![Go version](https://img.shields.io/github/go-mod/go-version/kjanat/articulate-parser?label=)][gomod] configured right now, and it works, see the [CI][Build] workflow where it is tested.
+- Go 1.27 or newer. [CI][Build] uses the toolchain declared in [`go.mod`][gomod].
 
 ### Install from source
 

@@ -10,36 +10,24 @@ jobs:
   autofix:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Install Task
-        uses: go-task/setup-task@v2
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-go@v7
-        with: { go-version-file: "go.mod" }
+        with:
+          go-version-file: go.mod
+          check-latest: true
 
-      - name: Setup go deps
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: latest
+          install-only: true
+
+      - name: Apply lint and formatting fixes
         run: |
-          # Install golangci-lint
-          curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b $(go env GOPATH)/bin
-
-          # Install go-task dependencies
-          go install golang.org/x/tools/cmd/goimports@latest
-
-      - name: Run goimports
-        run: goimports -w .
-
-      - name: Run golangci-lint autofix
-        run: golangci-lint run --fix
-
-      - name: Run golangci-lint format
-        run: golangci-lint fmt
-
-      - name: Run go mod tidy
-        run: go mod tidy
-
-      - name: Run gopls modernize
-        run: task modernize
+          # Let goimports repair missing imports before lint type-checks.
+          golangci-lint fmt
+          golangci-lint run --fix
+          golangci-lint fmt
+          go mod tidy
 
       - uses: autofix-ci/action@v1
