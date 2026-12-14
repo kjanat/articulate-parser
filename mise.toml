@@ -1,0 +1,11 @@
+[settings]  # tombi: format.rules.table-keys-order = "ascending"
+experimental                        = true
+idiomatic_version_file_enable_tools = ["go"]
+
+[tool_alias]  # tombi: format.rules.table-keys-order = "ascending"
+staticcheck = "go:honnef.co/go/tools/cmd/staticcheck"
+
+[tools]  # tombi: format.rules.table-keys-order = "ascending"
+golangci-lint = "2.16.0"
+staticcheck   = "0.8.2"
+task          = "3.55.0"

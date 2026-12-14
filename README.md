@@ -328,6 +328,16 @@ The Docker image supports the following build-time arguments:
 
 ## Development
 
+With [mise](https://mise.jdx.dev/), install the project toolchain and run the local release checks:
+
+```sh
+mise trust
+mise install
+mise exec -- task release:check
+```
+
+Go is selected from the `toolchain` directive in `go.mod`. Run other Taskfile commands the same way, for example `mise exec -- task test`.
+
 ### Code Quality
 
 The project maintains high code quality standards:
