@@ -1,0 +1,71 @@
+min_version = "2026.12.7"
+
+[settings]  # tombi: format.rules.table-keys-order = "ascending"
+experimental                        = true
+idiomatic_version_file_enable_tools = ["go"]
+
+[tool_alias]  # tombi: format.rules.table-keys-order = "ascending"
+staticcheck = "go:honnef.co/go/tools/cmd/staticcheck"
+
+[tools]  # tombi: format.rules.table-keys-order = "ascending"
+golangci-lint = "2.16.0"
+staticcheck   = "0.8.2"
+task          = "3.55.0"
+upx           = "5.3.1"
+
+[task_templates.release-binary]
+depends = ["release:test"]
+vars = { version_package = "github.com/kjanat/articulate-parser/internal/version" }
+env.CGO_ENABLED = "0"
+env.RELEASE_VERSION_TAG = '{{ env.RELEASE_VERSION | default(value=env.GITHUB_REF_NAME | default(value=exec(command="git describe --tags --always --dirty"))) }}'
+env.RELEASE_BUILD_TIME = '{{ exec(command="git log -1 --format=%cI") }}'
+env.RELEASE_COMMIT = '{{ exec(command="git rev-parse HEAD") }}'
+run = '''
+{% set binary = "build/release/articulate-parser-" ~ env.GOOS ~ "-" ~ env.GOARCH -%}
+{% if env.GOOS == "windows" %}{% set binary = binary ~ ".exe" %}{% endif -%}
+#!/bin/sh
+set -eu
+mkdir -p build/release
+go build -ldflags "-s -w -X {{ vars.version_package }}.Version=$RELEASE_VERSION_TAG -X {{ vars.version_package }}.BuildTime=$RELEASE_BUILD_TIME -X {{ vars.version_package }}.GitCommit=$RELEASE_COMMIT" -o "{{ binary }}" .
+upx --best "{{ binary }}" || printf 'UPX could not compress %s; keeping the original.\n' "{{ binary }}" >&2
+'''
+
+[tasks."release:build"]
+description = "Test, build, and compress the six release binaries without publishing"
+depends = ["release:binary:*"]
+
+[tasks."release:binary:darwin-amd64"]
+extends = "release-binary"
+env = { GOOS = "darwin", GOARCH = "amd64" }
+
+[tasks."release:binary:darwin-arm64"]
+extends = "release-binary"
+env = { GOOS = "darwin", GOARCH = "arm64" }
+
+[tasks."release:binary:linux-amd64"]
+extends = "release-binary"
+env = { GOOS = "linux", GOARCH = "amd64" }
+
+[tasks."release:binary:linux-arm64"]
+extends = "release-binary"
+env = { GOOS = "linux", GOARCH = "arm64" }
+
+[tasks."release:binary:windows-amd64"]
+extends = "release-binary"
+env = { GOOS = "windows", GOARCH = "amd64" }
+
+[tasks."release:binary:windows-arm64"]
+extends = "release-binary"
+env = { GOOS = "windows", GOARCH = "arm64" }
+
+[tasks."release:test"]
+description = "Run release tests, enabling the race detector on supported targets"
+run = 'go test -v{% if vars.target in (vars.race_targets | split(pat=" ")) and env.CGO_ENABLED | default(value="1") != "0" %} -race{% endif %} ./...'
+
+[tasks."release:test".vars]
+target = '{{ env.GOOS | default(value=os(macos="darwin")) }}/{{ env.GOARCH | default(value=arch(x64="amd64")) }}'
+# Keep in sync with RaceDetectorSupported in Go's internal/platform package.
+race_targets = """
+darwin/amd64 darwin/arm64 freebsd/amd64 \
+linux/amd64 linux/arm64 linux/loong64 linux/ppc64le linux/riscv64 linux/s390x \
+netbsd/amd64 windows/amd64"""

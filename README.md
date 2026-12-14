@@ -328,6 +328,24 @@ The Docker image supports the following build-time arguments:
 
 ## Development
 
+With [mise](https://mise.jdx.dev/) 2026.12.7 or newer, install the project toolchain and run the local release checks:
+
+```sh
+mise trust
+mise install
+mise exec -- task release:check
+```
+
+Go is selected from the `toolchain` directive in `go.mod`. Run other Taskfile commands the same way, for example `mise exec -- task test`.
+
+To test and build the six release binaries without publishing anything. The tests enable Go's race detector on supported targets unless `CGO_ENABLED=0` (for example, on a machine without a C compiler):
+
+```sh
+mise run release:build
+```
+
+Binaries are written to `build/release/`. GitHub Actions uses the same task and publishes the artifacts on a tag push.
+
 ### Code Quality
 
 The project maintains high code quality standards:
