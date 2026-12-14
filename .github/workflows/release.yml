@@ -41,6 +41,7 @@ jobs:
           set -- build/release/articulate-parser-*
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" --clobber "$@"
+            gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease="$PRERELEASE"
           else
             gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --prerelease="$PRERELEASE" "$@"
           fi
