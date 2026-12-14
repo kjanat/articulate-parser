@@ -58,13 +58,13 @@ extends = "release-binary"
 vars = { os = "windows", arch = "arm64" }
 
 [tasks."release:test"]
-description = "Run release tests, enabling the race detector when Go supports it"
-run = '''
-#!/bin/sh
-set -eu
-if go list -race runtime >/dev/null 2>&1; then
-  exec go test -race -v ./...
-fi
-echo "Race detector unavailable for this Go target or cgo configuration; running standard tests."
-exec go test -v ./...
-'''
+description = "Run release tests, enabling the race detector on supported targets"
+run = 'go test -v{% if vars.target in (vars.race_targets | split(pat=" ")) and env.CGO_ENABLED | default(value="1") != "0" %} -race{% endif %} ./...'
+
+[tasks."release:test".vars]
+target = '{{ env.GOOS | default(value=os(macos="darwin")) }}/{{ env.GOARCH | default(value=arch(x64="amd64")) }}'
+# Keep in sync with RaceDetectorSupported in Go's internal/platform package.
+race_targets = """
+darwin/amd64 darwin/arm64 freebsd/amd64 \
+linux/amd64 linux/arm64 linux/loong64 linux/ppc64le linux/riscv64 linux/s390x \
+netbsd/amd64 windows/amd64"""

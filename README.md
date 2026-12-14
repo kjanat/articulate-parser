@@ -338,7 +338,7 @@ mise exec -- task release:check
 
 Go is selected from the `toolchain` directive in `go.mod`. Run other Taskfile commands the same way, for example `mise exec -- task test`.
 
-To test and build the six release binaries without publishing anything. The tests use Go's race detector when supported:
+To test and build the six release binaries without publishing anything. The tests enable Go's race detector on supported targets unless `CGO_ENABLED=0` (for example, on a machine without a C compiler):
 
 ```sh
 mise run release:build
