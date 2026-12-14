@@ -1,3 +1,6 @@
+[bootstrap.packages]
+"apt:upx" = "latest"
+
 [settings]  # tombi: format.rules.table-keys-order = "ascending"
 experimental                        = true
 idiomatic_version_file_enable_tools = ["go"]

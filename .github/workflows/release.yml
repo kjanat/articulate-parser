@@ -33,10 +33,12 @@ jobs:
       - name: Run tests
         run: go test -v ./...
 
-      - name: Install UPX
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y upx
+      - uses: kjanat/mise-action@v6
+        with:
+          install: false
+
+      - name: Install release system packages
+        run: mise bootstrap packages apply --manager apt --yes
 
       - name: Build binaries
         run: |
