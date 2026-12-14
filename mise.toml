@@ -58,6 +58,13 @@ extends = "release-binary"
 vars = { os = "windows", arch = "arm64" }
 
 [tasks."release:test"]
-description = "Run release tests with the race detector"
-env = { CGO_ENABLED = "1" }
-run = "go test -race -v ./..."
+description = "Run release tests, enabling the race detector when Go supports it"
+run = '''
+#!/bin/sh
+set -eu
+if go list -race runtime >/dev/null 2>&1; then
+  exec go test -race -v ./...
+fi
+echo "Race detector unavailable for this Go target or cgo configuration; running standard tests."
+exec go test -v ./...
+'''
