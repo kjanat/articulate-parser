@@ -1,3 +1,5 @@
+min_version = "2026.12.7"
+
 [settings]  # tombi: format.rules.table-keys-order = "ascending"
 experimental                        = true
 idiomatic_version_file_enable_tools = ["go"]
@@ -58,7 +60,7 @@ env = { GOOS = "windows", GOARCH = "arm64" }
 
 [tasks."release:test"]
 description = "Run release tests, enabling the race detector on supported targets"
-run = '{% set race_targets = vars.race_targets | split(pat=" ") %}go test -v{% if vars.target in race_targets and env.CGO_ENABLED | default(value="1") != "0" %} -race{% endif %} ./...'
+run = 'go test -v{% if vars.target in (vars.race_targets | split(pat=" ")) and env.CGO_ENABLED | default(value="1") != "0" %} -race{% endif %} ./...'
 
 [tasks."release:test".vars]
 target = '{{ env.GOOS | default(value=os(macos="darwin")) }}/{{ env.GOARCH | default(value=arch(x64="amd64")) }}'

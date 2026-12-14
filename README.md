@@ -328,7 +328,7 @@ The Docker image supports the following build-time arguments:
 
 ## Development
 
-With [mise](https://mise.jdx.dev/), install the project toolchain and run the local release checks:
+With [mise](https://mise.jdx.dev/) 2026.12.7 or newer, install the project toolchain and run the local release checks:
 
 ```sh
 mise trust
