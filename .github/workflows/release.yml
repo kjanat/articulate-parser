@@ -36,23 +36,17 @@ jobs:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
         run: mise run release:build
 
-      - name: Create Release
-        uses: softprops/action-gh-release@v3
-        with:
-          files: |
-            build/release/articulate-parser-linux-amd64
-            build/release/articulate-parser-linux-arm64
-            build/release/articulate-parser-windows-amd64.exe
-            build/release/articulate-parser-windows-arm64.exe
-            build/release/articulate-parser-darwin-amd64
-            build/release/articulate-parser-darwin-arm64
-          generate_release_notes: true
-          draft: false
-          # Mark pre-1.0 versions (v0.x.x) as prerelease since they are considered unstable
-          # This helps users understand that these releases may have breaking changes
-          prerelease: ${{ startsWith(github.ref, 'refs/tags/v0.') }}
+      - name: Publish GitHub release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ startsWith(github.ref, 'refs/tags/v0.') }}
+        run: |
+          set -- build/release/articulate-parser-*
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" --clobber "$@"
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --prerelease="$PRERELEASE" "$@"
+          fi
 
   docker:
     name: Docker Build & Push
