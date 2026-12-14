@@ -24,55 +24,28 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version-file: "go.mod"
-          check-latest: true
-
-      - name: Run tests
-        run: go test -v ./...
-
       - uses: kjanat/mise-action@v6
         with:
-          install: false
+          install_args: go
 
       - name: Install release system packages
         run: mise bootstrap packages apply --manager apt --yes
 
-      - name: Build binaries
-        run: |
-          # Set the build time environment variable using git commit timestamp
-          BUILD_TIME=$(git log -1 --format=%cd --date=iso-strict)
-
-          # Add run permissions to the build script
-          chmod +x ./scripts/build.sh
-
-          # Build for all platforms
-          ./scripts/build.sh \
-            --verbose \
-            -ldflags "-s -w -X github.com/kjanat/articulate-parser/internal/version.Version=${{ github.ref_name }} -X github.com/kjanat/articulate-parser/internal/version.BuildTime=$BUILD_TIME -X github.com/kjanat/articulate-parser/internal/version.GitCommit=${{ github.sha }}"
-
-      - name: Compress binaries
-        run: |
-          cd build/
-          for binary in articulate-parser-*; do
-            echo "Compressing $binary..."
-            upx --best "$binary" || {
-              echo "Warning: UPX compression failed for $binary, keeping original"
-            }
-          done
+      - name: Build release binaries
+        env:
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+        run: mise run release:build
 
       - name: Create Release
         uses: softprops/action-gh-release@v3
         with:
           files: |
-            build/articulate-parser-linux-amd64
-            build/articulate-parser-linux-arm64
-            build/articulate-parser-windows-amd64.exe
-            build/articulate-parser-windows-arm64.exe
-            build/articulate-parser-darwin-amd64
-            build/articulate-parser-darwin-arm64
+            build/release/articulate-parser-linux-amd64
+            build/release/articulate-parser-linux-arm64
+            build/release/articulate-parser-windows-amd64.exe
+            build/release/articulate-parser-windows-arm64.exe
+            build/release/articulate-parser-darwin-amd64
+            build/release/articulate-parser-darwin-arm64
           generate_release_notes: true
           draft: false
           # Mark pre-1.0 versions (v0.x.x) as prerelease since they are considered unstable

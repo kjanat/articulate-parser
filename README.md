@@ -337,7 +337,15 @@ mise exec -- task release:check
 ```
 
 Go is selected from the `toolchain` directive in `go.mod`. Run other Taskfile commands the same way, for example `mise exec -- task test`.
-On Ubuntu, run `mise bootstrap packages apply --manager apt` to install UPX for release binary compression.
+
+To build the six release binaries without publishing anything:
+
+```sh
+mise bootstrap packages apply --manager apt # Ubuntu; elsewhere install UPX on PATH
+mise run release:build
+```
+
+Binaries are written to `build/release/`. GitHub Actions uses the same task and publishes the artifacts on a tag push.
 
 ### Code Quality
 
