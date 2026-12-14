@@ -338,10 +338,9 @@ mise exec -- task release:check
 
 Go is selected from the `toolchain` directive in `go.mod`. Run other Taskfile commands the same way, for example `mise exec -- task test`.
 
-To build the six release binaries without publishing anything:
+To build the six release binaries without publishing anything (the race tests need a C compiler):
 
 ```sh
-mise bootstrap packages apply --manager apt # Ubuntu; elsewhere install UPX on PATH
 mise run release:build
 ```
 

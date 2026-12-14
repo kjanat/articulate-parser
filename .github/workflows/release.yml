@@ -26,10 +26,7 @@ jobs:
 
       - uses: kjanat/mise-action@v6
         with:
-          install_args: go
-
-      - name: Install release system packages
-        run: mise bootstrap packages apply --manager apt --yes
+          install_args: go upx
 
       - name: Build release binaries
         env:
